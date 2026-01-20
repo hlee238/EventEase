@@ -1,0 +1,29 @@
+<div class="top-row ps-3 navbar navbar-dark">
+    <a class="navbar-brand" href="">EventEase</a>
+    <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+</div>
+
+<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+    <nav class="flex-column">
+        <NavLink class="nav-link" href="/events" Match="NavLinkMatch.All">
+            <span class="oi oi-calendar me-2"></span> Events
+        </NavLink>
+
+        <NavLink class="nav-link" href="/about">
+            <span class="oi oi-info me-2"></span> About
+        </NavLink>
+    </nav>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+}

@@ -1,0 +1,90 @@
+@page "/events/{Id:int}/register"
+@using EventEase.Models
+@inject EventEase.Services.EventService EventService
+@inject NavigationManager Nav
+@inject AttendanceTracker Attendance
+@inject SessionState Session
+
+<h1 class="mb-4">Register for Event</h1>
+
+@if (eventItem is null)
+{
+    <p class="text-danger">Event not found.</p>
+}
+else if (submitted)
+{
+    <div class="alert alert-success p-4">
+        <h4>Registration Complete</h4>
+        <p>You are registered for <strong>@eventItem.Name</strong>.</p>
+
+        <button class="btn btn-secondary mt-3"
+                @onclick="GoBack">
+            Back to Events
+        </button>
+    </div>
+}
+else
+{
+    <div class="card p-4 shadow-sm">
+        <h3>@eventItem.Name</h3>
+        <p><strong>Date:</strong> @eventItem.Date.ToLongDateString()</p>
+        <p><strong>Location:</strong> @eventItem.Location</p>
+
+        <EditForm Model="@registration" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <InputText class="form-control" @bind-Value="registration.Name" />
+                <ValidationMessage For="@(() => registration.Name)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <InputText class="form-control" @bind-Value="registration.Email" />
+                <ValidationMessage For="@(() => registration.Email)" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit Registration</button>
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Event? eventItem;
+    private bool submitted = false;
+
+    private RegistrationModel registration = new();
+
+    protected override void OnParametersSet()
+    {
+        eventItem = EventService.GetEventById(Id);
+    }
+
+    private void HandleSubmit()
+    {
+        // In a real app, you'd save to a database or API
+        submitted = true;
+        Session.SetUser(registration.Name);
+        Attendance.MarkAttendance(Id, registration.Name);
+        Session.SetRegistrationStatus(true);
+
+        Nav.NavigateTo("/events");
+    }
+    
+    public class RegistrationModel
+    {
+        [Required(ErrorMessage = "Name is required")] [StringLength(50, ErrorMessage = "Name must be under 50 characters")]
+        public string Name { get; set; } = "";
+        [Required(ErrorMessage = "Email is required")] [EmailAddress(ErrorMessage = "Enter a valid email address")]
+        public string Email { get; set; } = "";
+    }
+
+    private void GoBack()
+    {
+        Nav.NavigateTo("/events");
+    }
+}

@@ -1,0 +1,29 @@
+@using EventEase.Models
+@inject NavigationManager Nav
+
+<div class="event-card shadow-sm p-3 mb-3 rounded border">
+    <h3 class="mb-1">@Event.Name</h3>
+
+    <p class="text-muted mb-1">
+        <strong>Date:</strong> @Event.Date.ToShortDateString()
+    </p>
+
+    <p class="text-muted mb-3">
+        <strong>Location:</strong> @Event.Location
+    </p>
+
+    <button class="btn btn-primary"
+            @onclick="NavigateToDetails">
+        View Details
+    </button>
+</div>
+
+@code {
+    [Parameter]
+    public Event Event { get; set; } = default!;
+
+    private void NavigateToDetails()
+    {
+        Nav.NavigateTo($"/events/{Event.Id}");
+    }
+}

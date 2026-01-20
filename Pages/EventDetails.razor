@@ -1,0 +1,66 @@
+@page "/events/{Id:int}"
+@using EventEase.Models
+@inject EventEase.Services.EventService EventService
+@inject NavigationManager Nav
+@inject AttendanceTracker Attendance
+@inject SessionState Session
+
+<h1 class="mb-4">Event Details</h1>
+
+@if (eventItem is null)
+{
+    <p class="text-danger">Event not found.</p>
+}
+else
+{
+    <div class="card p-4 shadow-sm">
+        <h2>@eventItem.Name</h2>
+
+        <p><strong>Date:</strong> @eventItem.Date.ToLongDateString()</p>
+        <p><strong>Location:</strong> @eventItem.Location</p>
+
+        <p class="mt-3">@eventItem.Description</p>
+
+        <button class="btn btn-success mt-3"
+                @onclick="NavigateToRegister">
+            Register
+        </button>
+
+        <p><strong>Attendance:</strong> @Attendance.GetAttendanceCount(Id)</p>
+
+        <ul>
+            @foreach (var attendee in Attendance.GetAttendees(Id))
+            {
+                <li>@attendee</li>
+            }
+        </ul>
+
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Event? eventItem;
+
+    protected override void OnInitialized()
+    {
+        Session.SetLastViewedEvent(Id);
+        Attendance.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Attendance.OnChange -= StateHasChanged;
+    }
+    
+    protected override void OnParametersSet()
+    {
+        eventItem = EventService.GetEventById(Id);
+    }
+
+    private void NavigateToRegister()
+    {
+        Nav.NavigateTo($"/events/{eventItem.Id}/register");
+    }
+}
